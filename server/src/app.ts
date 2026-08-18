@@ -10,6 +10,7 @@ import supplierRoutes from './routes/supplier.routes';
 import shiftRoutes from './routes/shift.routes';
 import returnRoutes from './routes/return.routes';
 import productRoutes from './routes/product.routes';
+import categoryRoutes from './routes/category.routes';
 
 const fastify = Fastify({ logger: true });
 
@@ -65,6 +66,7 @@ fastify.register(customerRoutes, { prefix: '/api/customers' });
 fastify.register(supplierRoutes, { prefix: '/api/suppliers' });
 fastify.register(shiftRoutes, { prefix: '/api/shifts' });
 fastify.register(returnRoutes, { prefix: '/api/returns' });
+fastify.register(categoryRoutes, { prefix: '/api/categories' });
 
 // Default route
 fastify.get('/', async (request: FastifyRequest, reply: FastifyReply) => {

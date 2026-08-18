@@ -1,4 +1,5 @@
 import Shift from '../models/Shift.model';
+import Order from '../models/Order.model';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 
 export const getShifts = async (request: FastifyRequest, reply: FastifyReply) => {
@@ -13,6 +14,7 @@ export const getShifts = async (request: FastifyRequest, reply: FastifyReply) =>
 export const clockIn = async (request: FastifyRequest, reply: FastifyReply) => {
   try {
     const user = request.user as any;
+    const { openingFloat } = request.body as any || { openingFloat: 0 };
     
     // Check if already active
     const active = await Shift.findOne({ userId: user.id, status: 'Active' });
@@ -20,7 +22,7 @@ export const clockIn = async (request: FastifyRequest, reply: FastifyReply) => {
       return reply.code(400).send({ message: 'User already clocked in' });
     }
 
-    const shift = new Shift({ userId: user.id });
+    const shift = new Shift({ userId: user.id, openingFloat });
     await shift.save();
     
     const populatedShift = await shift.populate('userId', 'username role');
@@ -38,6 +40,7 @@ export const clockIn = async (request: FastifyRequest, reply: FastifyReply) => {
 export const clockOut = async (request: FastifyRequest, reply: FastifyReply) => {
   try {
     const user = request.user as any;
+    const { closingCashActual } = request.body as any || { closingCashActual: 0 };
     
     const active = await Shift.findOne({ userId: user.id, status: 'Active' });
     if (!active) {
@@ -46,6 +49,14 @@ export const clockOut = async (request: FastifyRequest, reply: FastifyReply) => 
 
     active.endTime = new Date();
     active.status = 'Completed';
+    active.closingCashActual = closingCashActual;
+
+    // Calculate expected cash
+    const cashOrders = await Order.find({ shiftId: active._id, paymentMode: 'Cash' });
+    const totalCashSales = cashOrders.reduce((sum, order) => sum + order.grandTotal, 0);
+    // Note: totalCashRefunds should be subtracted here when Returns are linked to shifts
+    active.expectedCash = active.openingFloat + totalCashSales;
+
     await active.save();
     
     const populatedShift = await active.populate('userId', 'username role');

@@ -8,7 +8,7 @@ export const createOrder = async (
   reply: FastifyReply
 ) => {
   try {
-    const { items, tax, customerId } = request.body as any;
+    const { items, tax, customerId, shiftId, discountTotal, paymentMode } = request.body as any;
     const user = request.user as any;
 
     if (!items || items.length === 0) {
@@ -57,15 +57,20 @@ export const createOrder = async (
       }
     }
 
-    const grandTotal = totalAmount + (tax || 0);
+    const grandTotal = totalAmount + (tax || 0) - (discountTotal || 0);
+    const invoiceNo = `INV-${Date.now()}`;
 
     const order = new Order({
       cashierId: user.id,
       customerId: customerId || undefined,
+      shiftId: shiftId || undefined,
+      invoiceNo,
       items: processedItems,
       totalAmount,
       tax: tax || 0,
+      discountTotal: discountTotal || 0,
       grandTotal,
+      paymentMode: paymentMode || 'Cash',
     });
 
     await order.save();

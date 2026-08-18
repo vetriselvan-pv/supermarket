@@ -5,7 +5,10 @@ const ShiftSchema = new mongoose.Schema({
   startTime: { type: Date, required: true, default: Date.now },
   endTime: { type: Date },
   status: { type: String, enum: ['Active', 'Completed'], default: 'Active' },
-  notes: { type: String }
+  notes: { type: String },
+  openingFloat: { type: Number, required: true, default: 0 },
+  closingCashActual: { type: Number },
+  expectedCash: { type: Number }
 }, { timestamps: true });
 
 export default mongoose.model('Shift', ShiftSchema);

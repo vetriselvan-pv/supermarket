@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -10,12 +11,15 @@ import {
   Clock,
   RefreshCcw,
   BarChart3,
+  Database,
+  ChevronDown
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Layout() {
   const location = useLocation();
   const { logout, user } = useAuth();
+  const [mastersOpen, setMastersOpen] = useState(false);
 
   const navItems = [
     {
@@ -92,6 +96,34 @@ export default function Layout() {
                 {item.name}
               </Link>
             ))}
+
+            <div className="pt-2 mt-2 border-t border-gray-100">
+              <button 
+                onClick={() => setMastersOpen(!mastersOpen)}
+                className="flex items-center justify-between w-full px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <div className="flex items-center">
+                  <Database className="w-5 h-5 mr-3" />
+                  Masters
+                </div>
+                <ChevronDown className={`w-4 h-4 transition-transform ${mastersOpen ? "rotate-180" : ""}`} />
+              </button>
+              
+              {mastersOpen && (
+                <div className="mt-1 pl-11 space-y-1">
+                  <Link
+                    to="/categories"
+                    className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      location.pathname === "/categories"
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                    }`}
+                  >
+                    Category
+                  </Link>
+                </div>
+              )}
+            </div>
           </nav>
         </div>
 

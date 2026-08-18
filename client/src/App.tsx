@@ -12,6 +12,7 @@ import Reports from "./pages/Reports";
 import Returns from "./pages/Returns";
 import Staff from "./pages/Staff";
 import Suppliers from "./pages/Suppliers";
+import Categories from "./pages/Categories";
 
 function AppContent() {
   const { user } = useAuth();
@@ -33,6 +34,7 @@ function AppContent() {
           <Route path="staff" element={<Staff />} />
           <Route path="returns" element={<Returns />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="categories" element={<Categories />} />
         </Route>
       </Routes>
     </SocketProvider>

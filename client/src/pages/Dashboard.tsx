@@ -6,6 +6,7 @@ import { useSocket } from '../context/SocketContext';
 interface Product {
   _id: string;
   stock: number;
+  reorderLevel?: number;
 }
 
 interface Order {
@@ -49,7 +50,7 @@ export default function Dashboard() {
           const initialActivities = ords.slice(0, 10).map((o: Order) => ({
             id: o._id,
             action: 'Checkout Completed',
-            detail: `${o.items.length} items sold for $${o.grandTotal.toFixed(2)}`,
+            detail: `${o.items.length} items sold for ₹${o.grandTotal.toFixed(2)}`,
             time: new Date(o.createdAt)
           }));
           setActivities(initialActivities);
@@ -81,7 +82,7 @@ export default function Dashboard() {
 
       socket.on('order_created', (newOrder: Order) => {
         setOrders(prev => [newOrder, ...prev]);
-        addActivity('Checkout Completed', `${newOrder.items.length} items sold for $${newOrder.grandTotal.toFixed(2)}`);
+        addActivity('Checkout Completed', `${newOrder.items.length} items sold for ₹${newOrder.grandTotal.toFixed(2)}`);
       });
     }
 
@@ -105,7 +106,7 @@ export default function Dashboard() {
   const totalRevenue = orders.reduce((sum, order) => sum + order.grandTotal, 0);
   const totalProducts = products.length;
   const activeUsers = 42; // Hardcoded for now unless we add user tracking
-  const lowStockCount = products.filter(p => p.stock < 10).length;
+  const lowStockCount = products.filter(p => p.stock < (p.reorderLevel || 10)).length;
 
   const timeAgo = (date: Date) => {
     const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000);
@@ -128,7 +129,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <DashboardCard 
               title="Total Sales" 
-              value={`$${totalRevenue.toFixed(2)}`} 
+              value={`₹${totalRevenue.toFixed(2)}`} 
               icon={<ShoppingCart className="w-8 h-8 text-blue-500" />} 
             />
             <DashboardCard 

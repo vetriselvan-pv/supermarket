@@ -13,5 +13,10 @@ export default async function productRoutes(fastify: any, options: any) {
   fastify.patch('/:id/stock', {
     preValidation: [fastify.authenticate, fastify.authorize(['Admin', 'WarehouseManager'])]
   }, productController.updateStock);
+
+  // Bulk upload
+  fastify.post('/bulk', {
+    preValidation: [fastify.authenticate, fastify.authorize(['Admin', 'WarehouseManager'])]
+  }, productController.bulkCreateProducts);
 }
 

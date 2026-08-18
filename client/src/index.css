@@ -9,3 +9,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+.required-field::after {
+  content: " *";
+  color: #ef4444;
+}

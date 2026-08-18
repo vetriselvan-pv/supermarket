@@ -292,7 +292,7 @@ export default function Returns() {
                   Estimated Refund:
                 </span>
                 <span className="font-bold text-blue-600">
-                  $
+                  ₹
                   {returnItems
                     .reduce(
                       (sum, item) => sum + item.price * item.returnQuantity,

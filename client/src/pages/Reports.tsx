@@ -19,6 +19,7 @@ export default function Reports() {
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalRefunds, setTotalRefunds] = useState(0);
   const [totalProductsSold, setTotalProductsSold] = useState(0);
+  const [shifts, setShifts] = useState<any[]>([]);
 
   const isAuthorized = user?.role === "Admin" || user?.role === "Manager";
 
@@ -30,16 +31,20 @@ export default function Reports() {
     try {
       // In a real app, we would have a dedicated /api/reports endpoint.
       // For this demo, we'll aggregate data from existing endpoints on the client side.
-      const [ordersRes, returnsRes] = await Promise.all([
+      const [ordersRes, returnsRes, shiftsRes] = await Promise.all([
         fetch("/api/orders", { headers: { Authorization: `Bearer ${token}` } }),
         fetch("/api/returns", {
           headers: { Authorization: `Bearer ${token}` },
         }),
+        fetch("/api/shifts", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       ]);
 
-      if (ordersRes.ok && returnsRes.ok) {
+      if (ordersRes.ok && returnsRes.ok && shiftsRes.ok) {
         const orders = await ordersRes.json();
         const returns = await returnsRes.json();
+        const shiftsData = await shiftsRes.json();
 
         const revenue = orders.reduce(
           (sum: number, o: any) => sum + o.grandTotal,
@@ -64,6 +69,7 @@ export default function Reports() {
         setTotalOrders(orders.length);
         setTotalProductsSold(productsSold);
         setTotalRefunds(refundAmount);
+        setShifts(shiftsData);
       }
     } catch (err) {
       console.error("Failed to fetch analytics", err);
@@ -215,6 +221,58 @@ export default function Reports() {
                   Chart Visualization Library Required (e.g. Recharts)
                 </p>
               </div>
+            </div>
+          </div>
+
+          {/* Shift Summaries Table */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="p-6 border-b border-gray-100">
+              <h3 className="font-semibold text-gray-800">Shift & Variance Report</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-50 text-gray-500 text-sm border-b border-gray-100">
+                    <th className="p-4 font-medium">Cashier</th>
+                    <th className="p-4 font-medium">Start Time</th>
+                    <th className="p-4 font-medium">Status</th>
+                    <th className="p-4 font-medium">Expected Cash</th>
+                    <th className="p-4 font-medium">Actual Cash</th>
+                    <th className="p-4 font-medium text-right">Variance</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-sm">
+                  {shifts.slice(0, 5).map((shift) => {
+                    const expected = shift.expectedCash || 0;
+                    const actual = shift.closingCashActual || 0;
+                    const variance = actual - expected;
+                    const isOver = variance > 0;
+                    const isShort = variance < 0;
+
+                    return (
+                      <tr key={shift._id} className="hover:bg-gray-50/50 transition-colors">
+                        <td className="p-4 font-medium text-gray-800">{shift.userId?.username || 'Unknown'}</td>
+                        <td className="p-4 text-gray-500">{new Date(shift.startTime).toLocaleString()}</td>
+                        <td className="p-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${shift.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
+                            {shift.status}
+                          </span>
+                        </td>
+                        <td className="p-4 text-gray-600">${expected.toFixed(2)}</td>
+                        <td className="p-4 text-gray-600">{shift.status === 'Completed' ? `₹${actual.toFixed(2)}` : '-'}</td>
+                        <td className={`p-4 font-semibold text-right ${isOver ? 'text-green-600' : isShort ? 'text-red-600' : 'text-gray-500'}`}>
+                          {shift.status === 'Completed' ? `₹${variance.toFixed(2)}` : '-'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {shifts.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-gray-500">No shift records found</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
